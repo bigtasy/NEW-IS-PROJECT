@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sillage - Find Your Signature Scent</title>
+    <style>
+        :root {
+            --ink: #1f2521;
+            --cream: #f5f1e8;
+            --paper: #fffdf7;
+            --sage: #77806e;
+            --gold: #b08d57;
+            --line: #ddd6c8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Helvetica Neue", Arial, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 15% 10%, rgba(176, 141, 87, 0.10), transparent 22rem),
+                var(--cream);
+        }
+
+        .shell {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 42% 58%;
+        }
+
+        .intro {
+            position: relative;
+            min-height: 100vh;
+            padding: 52px clamp(28px, 5vw, 72px);
+            color: #fff;
+            background:
+                linear-gradient(145deg, rgba(25, 31, 27, 0.35), rgba(25, 31, 27, 0.82)),
+                radial-gradient(circle at 70% 35%, rgba(210, 192, 153, 0.85), transparent 10rem),
+                radial-gradient(circle at 42% 64%, #8b7351 0, #4d5146 38%, #252b27 76%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .brand {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 29px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .intro-copy { max-width: 540px; padding-bottom: 8vh; }
+
+        .eyebrow {
+            color: #dfd3b7;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 14px 0 18px;
+            max-width: 480px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(48px, 6vw, 82px);
+            line-height: 0.96;
+            font-weight: 400;
+        }
+
+        .intro-copy p {
+            max-width: 430px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 18px;
+            line-height: 1.6;
+            color: rgba(255,255,255,0.84);
+        }
+
+        .finder {
+            min-height: 100vh;
+            padding: 38px clamp(28px, 5vw, 76px);
+            background: var(--paper);
+            overflow-y: auto;
+        }
+
+        .page-navigation {
+            display: flex;
+            justify-content: flex-end;
+            gap: 20px;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .page-navigation a {
+            color: var(--sage);
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .page-navigation a:hover,
+        .page-navigation a:focus-visible {
+            color: var(--ink);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        .topline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 46px;
+        }
+
+        .step {
+            color: #777a72;
+            font-size: 12px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .progress {
+            width: 94px;
+            height: 3px;
+            background: var(--line);
+        }
+
+        .progress span {
+            display: block;
+            width: 55%;
+            height: 100%;
+            background: var(--gold);
+            transition: width 0.35s ease;
+        }
+
+        h2 {
+            margin: 0 0 8px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(28px, 3vw, 42px);
+            font-weight: 400;
+        }
+
+        .section-copy {
+            margin: 0 0 24px;
+            color: #72766f;
+            font-size: 14px;
+        }
+
+        fieldset {
+            margin: 0 0 30px;
+            padding: 0;
+            border: 0;
+        }
+
+        legend {
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .gender-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .tier-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .choice input { position: absolute; opacity: 0; pointer-events: none; }
+
+        .gender-choice {
+            display: block;
+            padding: 14px 18px;
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .choice input:checked + .gender-choice {
+            color: #fff;
+            border-color: var(--ink);
+            background: var(--ink);
+        }
+
+        .tier-choice {
+            min-height: 74px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 10px 6px;
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .tier-choice strong {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        .tier-choice small {
+            color: #777a72;
+            font-size: 10px;
+        }
+
+        .choice input:checked + .tier-choice {
+            border-color: var(--sage);
+            background: #e9ede4;
+            box-shadow: inset 0 0 0 1px var(--sage);
+        }
+
+        .note-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .note-choice {
+            min-height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .choice input:checked + .note-choice {
+            border-color: var(--sage);
+            background: #e9ede4;
+            box-shadow: inset 0 0 0 1px var(--sage);
+        }
+
+        .note-choice:hover { transform: translateY(-2px); border-color: var(--sage); }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .recommend {
+            width: 100%;
+            min-height: 52px;
+            border: 0;
+            border-radius: 2px;
+            color: #fff;
+            background: var(--ink);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .recommend:hover { background: #3b453d; }
+        .recommend:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .selection-count {
+            min-width: 74px;
+            color: #777a72;
+            font-size: 12px;
+            text-align: right;
+        }
+
+        .error {
+            min-height: 20px;
+            margin: 10px 0 0;
+            color: #9a4d42;
+            font-size: 13px;
+        }
+
+        #results { display: none; }
+
+        .results-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            margin-bottom: 20px;
+        }
+
+        .restart {
+            border: 0;
+            border-bottom: 1px solid var(--ink);
+            padding: 4px 0;
+            color: var(--ink);
+            background: none;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .cards {
+            display: grid;
+            gap: 12px;
+        }
+
+        .card {
+            display: grid;
+            grid-template-columns: 96px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 18px;
+            padding: 14px;
+            border: 1px solid var(--line);
+            background: #fff;
+            animation: reveal 0.45s ease both;
+        }
+
+        .card:nth-child(2) { animation-delay: 0.08s; }
+        .card:nth-child(3) { animation-delay: 0.16s; }
+
+        @keyframes reveal {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .product-image {
+            width: 96px;
+            height: 122px;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            border: 1px solid #e6e0d4;
+            background: linear-gradient(145deg, #faf8f2, #eee9dc);
+        }
+
+        .product-image svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .price-action {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 14px;
+        }
+
+        .brand-name {
+            margin: 0 0 4px;
+            color: #777a72;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        .card h3 {
+            margin: 0 0 7px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 21px;
+            font-weight: 400;
+        }
+
+        .card-notes {
+            color: #777a72;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .match-reason {
+            margin-top: 6px;
+            color: #62695e;
+            font-size: 11px;
+        }
+
+        .rating-link {
+            display: inline-block;
+            margin-top: 8px;
+            color: #866a3f;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .rating-link:hover { text-decoration: underline; }
+        .rating-link span { color: #777a72; font-weight: 400; }
+
+        .rating-disclaimer {
+            margin: 18px 0 0;
+            color: #777a72;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .price {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 18px;
+            white-space: nowrap;
+        }
+
+        .shop-link {
+            display: inline-flex;
+            min-height: 38px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 14px;
+            border: 1px solid var(--ink);
+            color: #fff;
+            background: var(--ink);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-decoration: none;
+            text-transform: uppercase;
+            white-space: nowrap;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .shop-link:hover {
+            color: var(--ink);
+            background: transparent;
+        }
+
+        @media (max-width: 900px) {
+            .shell { grid-template-columns: 1fr; }
+            .intro { min-height: 42vh; padding: 28px 24px; }
+            .intro-copy { padding-bottom: 0; }
+            h1 { font-size: 52px; }
+            .finder { min-height: auto; padding: 28px 24px 48px; }
+        }
+
+        @media (max-width: 520px) {
+            .note-grid { grid-template-columns: repeat(2, 1fr); }
+            .tier-options { grid-template-columns: 1fr; }
+            .tier-choice { min-height: 56px; }
+            .card { grid-template-columns: 70px minmax(0, 1fr); gap: 12px; }
+            .product-image { width: 70px; height: 96px; }
+            .price-action {
+                grid-column: 2;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <section class="intro" aria-label="Sillage introduction">
+            <div class="brand">Sillage</div>
+            <div class="intro-copy">
+                <span class="eyebrow">Personal fragrance edit</span>
+                <h1>Find your signature.</h1>
+                <p>Choose your fragrance style and favorite notes. We’ll match them with three community-rated favorites.</p>
+            </div>
+        </section>
+
+        <section class="finder">
+            <nav class="page-navigation" aria-label="Other pages">
+                <a href="fromscratch.html">The Art of Fragrance</a>
+                <a href="index.html">Résumé</a>
+            </nav>
+
+            <div id="quiz">
+                <div class="topline">
+                    <span class="step">Fragrance profile</span>
+                    <div class="progress" aria-label="Quiz progress"><span id="progressBar"></span></div>
+                </div>
+
+                <h2>What speaks to you?</h2>
+                <p class="section-copy">Choose your style and profile, then we’ll compare your three favorite notes with Fragrantica listings and ratings.</p>
+
+                <form id="fragranceForm">
+                    <fieldset>
+                        <legend>What kind of fragrance are you looking for?</legend>
+                        <div class="tier-options">
+                            <label class="choice">
+                                <input type="radio" name="tier" value="affordable">
+                                <span class="tier-choice"><strong>Affordable</strong><small>Under $100</small></span>
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="tier" value="designer">
+                                <span class="tier-choice"><strong>Designer</strong><small>Signature houses</small></span>
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="tier" value="niche">
+                                <span class="tier-choice"><strong>Niche</strong><small>Independent perfumery</small></span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Your profile</legend>
+                        <div class="gender-options">
+                            <label class="choice">
+                                <input type="radio" name="gender" value="male">
+                                <span class="gender-choice">Masculine</span>
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="gender" value="female">
+                                <span class="gender-choice">Feminine</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Favorite notes <span aria-hidden="true">— choose 3</span></legend>
+                        <div class="note-grid" id="noteGrid"></div>
+                    </fieldset>
+
+                    <div class="actions">
+                        <button class="recommend" id="recommendButton" type="submit">Reveal my matches</button>
+                        <span class="selection-count" id="selectionCount">0 / 3 selected</span>
+                    </div>
+                    <p class="error" id="error" role="alert"></p>
+                </form>
+            </div>
+
+            <div id="results" aria-live="polite">
+                <div class="topline">
+                    <span class="step">Your fragrance edit</span>
+                    <div class="progress" aria-label="Results complete"><span style="width:100%"></span></div>
+                </div>
+                <div class="results-head">
+                    <div>
+                        <h2>Your three matches</h2>
+                        <p class="section-copy" id="matchSummary"></p>
+                    </div>
+                    <button class="restart" id="restartButton" type="button">Start over</button>
+                </div>
+                <div class="cards" id="cards"></div>
+                <p class="rating-disclaimer">Fragrantica ratings and vote counts are a community snapshot checked December 11, 2026; they can change. Visit each Fragrantica page for its latest score.</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const notes = [
+            "Vanilla", "Bergamot", "Musk", "Sandalwood", "Amber",
+            "Cedarwood", "Jasmine", "Rose", "Patchouli", "Lavender", "Oud"
+        ];
+
+        const fragrances = [
+            { name: "Santal 33", brand: "Le Labo", price: "$230", tier: "niche", gender: ["male", "female"], notes: ["Cardamom", "Iris", "Violet", "Sandalwood", "Cedarwood", "Leather"], tags: ["sandalwood", "cedarwood", "musk"], rating: 3.74, votes: 14277, fragranticaUrl: "https://www.fragrantica.com/perfume/Le-Labo/Santal-33-12201.html", imageTone: "#b9a783", shopUrl: "https://www.lelabofragrances.com/santal-33-147.html" },
+            { name: "Oud Wood", brand: "Tom Ford", price: "$295", tier: "designer", gender: ["male", "female"], notes: ["Rosewood", "Cardamom", "Oud", "Sandalwood", "Tonka Bean", "Vanilla"], tags: ["oud", "sandalwood", "vanilla", "amber"], rating: 4.28, votes: 18334, fragranticaUrl: "https://www.fragrantica.com/perfume/Tom-Ford/Oud-Wood-1826.html", imageTone: "#88745b", shopUrl: "https://www.tomfordbeauty.com/product/oud-wood-eau-de-parfum" },
+            { name: "Baccarat Rouge 540", brand: "Maison Francis Kurkdjian", price: "$325", tier: "niche", gender: ["female", "male"], notes: ["Saffron", "Jasmine", "Amberwood", "Ambergris", "Fir Resin", "Cedar"], tags: ["jasmine", "amber", "cedarwood"], rating: 3.74, votes: 30850, fragranticaUrl: "https://www.fragrantica.com/perfume/Maison-Francis-Kurkdjian/Baccarat-Rouge-540-33519.html", imageTone: "#ae735d", shopUrl: "https://www.franciskurkdjian.com/us-en/p/baccarat-rouge-540-eau-de-parfum-RA12231.html" },
+            { name: "J'adore", brand: "Dior", price: "$155", tier: "designer", gender: ["female"], notes: ["Ylang-Ylang", "Rose", "Jasmine", "Orchid", "Musk", "Vanilla"], tags: ["jasmine", "rose", "musk", "vanilla"], rating: 3.79, votes: 30344, fragranticaUrl: "https://www.fragrantica.com/perfume/Dior/J-adore-210.html", imageTone: "#c5a45e", shopUrl: "https://www.dior.com/en_us/beauty/products/j-adore-eau-de-parfum-Y0996167.html" },
+            { name: "Miss Dior", brand: "Dior", price: "$160", tier: "designer", gender: ["female"], notes: ["Iris", "Peony", "Rose", "Apricot", "Vanilla", "Musk"], tags: ["rose", "vanilla", "musk"], rating: 3.88, votes: 7708, fragranticaUrl: "https://www.fragrantica.com/perfume/Dior/Miss-Dior-Eau-de-Parfum-2021-68905.html", imageTone: "#d3a9a0", shopUrl: "https://www.dior.com/en_us/beauty/products/miss-dior-eau-de-parfum-Y0996347.html" },
+            { name: "Dior Sauvage", brand: "Dior", price: "$145", tier: "designer", gender: ["male"], notes: ["Bergamot", "Pepper", "Lavender", "Patchouli", "Cedarwood", "Ambroxan"], tags: ["bergamot", "lavender", "patchouli", "cedarwood"], rating: 3.84, votes: 35422, fragranticaUrl: "https://www.fragrantica.com/perfume/Dior/Sauvage-31861.html", imageTone: "#596974", shopUrl: "https://www.dior.com/en_us/beauty/products/sauvage-eau-de-toilette-Y0785220.html" },
+            { name: "Acqua di Giò", brand: "Giorgio Armani", price: "$130", tier: "designer", gender: ["male"], notes: ["Bergamot", "Neroli", "Jasmine", "Cedarwood", "Musk", "Amber"], tags: ["bergamot", "cedarwood", "musk", "amber"], rating: 4.13, votes: 26487, fragranticaUrl: "https://www.fragrantica.com/perfume/Giorgio-Armani/Acqua-di-Gio-410.html", imageTone: "#9bb8b3", shopUrl: "https://www.giorgioarmanibeauty-usa.com/fragrances/mens-fragrances/acqua-di-gio/" },
+            { name: "Sauvage Elixir", brand: "Dior", price: "$195", tier: "designer", gender: ["male"], notes: ["Cinnamon", "Nutmeg", "Cardamom", "Lavender", "Sandalwood", "Amber"], tags: ["lavender", "sandalwood", "amber"], rating: 4.30, votes: 20082, fragranticaUrl: "https://www.fragrantica.com/perfume/Dior/Sauvage-Elixir-68415.html", imageTone: "#4b5360", shopUrl: "https://www.dior.com/en_us/beauty/products/sauvage-elixir-Y0998004.html" },
+            { name: "L'Homme", brand: "Yves Saint Laurent", price: "$125", tier: "designer", gender: ["male"], notes: ["Bergamot", "Ginger", "Basil", "Violet Leaf", "Cedarwood", "Vetiver"], tags: ["bergamot", "cedarwood"], rating: 4.35, votes: 12242, fragranticaUrl: "https://www.fragrantica.com/perfume/Yves-Saint-Laurent/L-Homme-734.html", imageTone: "#a99c77", shopUrl: "https://www.yslbeautyus.com/fragrance/mens-fragrance/lhomme/" },
+            { name: "Mon Guerlain", brand: "Guerlain", price: "$150", tier: "designer", gender: ["female"], notes: ["Lavender", "Jasmine", "Vanilla", "Sandalwood", "Iris", "Rose"], tags: ["lavender", "jasmine", "vanilla", "sandalwood"], rating: 4.08, votes: 16807, fragranticaUrl: "https://www.fragrantica.com/perfume/Guerlain/Mon-Guerlain-43297.html", imageTone: "#b69a79", shopUrl: "https://www.guerlain.com/us/en-us/search/?q=Mon%20Guerlain" },
+            { name: "N°5", brand: "Chanel", price: "$172", tier: "designer", gender: ["female"], notes: ["Ylang-Ylang", "Rose", "Jasmine", "Iris", "Sandalwood", "Vanilla"], tags: ["rose", "jasmine", "sandalwood", "vanilla"], rating: 3.57, votes: 12711, fragranticaUrl: "https://www.fragrantica.com/perfume/Chanel/Chanel-No-5-Eau-de-Parfum-40069.html", imageTone: "#e5d6b1", shopUrl: "https://www.chanel.com/us/fragrance/p/125530/n5-eau-de-parfum-spray/" },
+            { name: "Molecule 01", brand: "Escentric Molecules", price: "$155", tier: "niche", gender: ["male", "female"], notes: ["Iso E Super", "Woody Accords", "Musk"], tags: ["cedarwood", "musk"], rating: 3.96, votes: 10626, fragranticaUrl: "https://www.fragrantica.com/perfume/Escentric-Molecules/Molecule-01-845.html", imageTone: "#c5b99c", shopUrl: "https://www.escentric.com/products/molecule-01" },
+            { name: "Black Orchid", brand: "Tom Ford", price: "$205", tier: "designer", gender: ["female", "male"], notes: ["Truffle", "Ylang-Ylang", "Jasmine", "Patchouli", "Sandalwood", "Vanilla"], tags: ["jasmine", "patchouli", "sandalwood", "vanilla"], rating: 3.88, votes: 33381, fragranticaUrl: "https://www.fragrantica.com/perfume/Tom-Ford/Black-Orchid-1018.html", imageTone: "#574d57", shopUrl: "https://www.tomfordbeauty.com/product/black-orchid-eau-de-parfum" },
+            { name: "Khamrah", brand: "Lattafa Perfumes", price: "$45", tier: "affordable", gender: ["male", "female"], notes: ["Cinnamon", "Dates", "Praline", "Vanilla", "Amberwood"], tags: ["vanilla", "amber", "bergamot"], rating: 4.19, votes: 32381, fragranticaUrl: "https://www.fragrantica.com/perfume/Lattafa-Perfumes/Khamrah-75805.html", imageTone: "#a8763b", shopUrl: "https://lattafa.com/product/khamrah/" },
+            { name: "Nautica Voyage", brand: "Nautica", price: "$25", tier: "affordable", gender: ["male"], notes: ["Apple", "Green Leaves", "Lotus", "Mimosa", "Musk", "Cedarwood"], tags: ["musk", "cedarwood"], rating: 3.89, votes: 21162, fragranticaUrl: "https://www.fragrantica.com/perfume/Nautica/Nautica-Voyage-913.html", imageTone: "#769a9a", shopUrl: "https://www.nautica.com/" },
+            { name: "Cloud", brand: "Ariana Grande", price: "$70", tier: "affordable", gender: ["female"], notes: ["Lavender", "Pear", "Coconut", "Praline", "Vanilla", "Musk"], tags: ["lavender", "vanilla", "musk"], rating: 3.95, votes: 18117, fragranticaUrl: "https://www.fragrantica.com/perfume/Ariana-Grande/Cloud-50384.html", imageTone: "#b6c0d0", shopUrl: "https://arianagrandefragrances.com/products/cloud-eau-de-parfum" },
+            { name: "Seductive Noir Homme", brand: "Guess", price: "$30", tier: "affordable", gender: ["male"], notes: ["Black Pepper", "Grapefruit", "Lavender", "Orange Blossom", "Tonka Bean", "Sandalwood"], tags: ["lavender", "sandalwood", "amber", "patchouli"], rating: 3.95, votes: 977, fragranticaUrl: "https://www.fragrantica.com/perfume/Guess/Guess-Seductive-Noir-Homme-56993.html", imageTone: "#414145", shopUrl: "https://www.guessfragrance.com/" },
+            { name: "Red Temptation Vanille", brand: "Zara", price: "$30", tier: "affordable", gender: ["female"], notes: ["Vanilla", "Cacao", "Amber", "Powdery Notes"], tags: ["vanilla", "amber"], rating: 4.22, votes: 522, fragranticaUrl: "https://www.fragrantica.com/perfume/Zara/Red-Temptation-Vanille-92810.html", imageTone: "#c29a78", shopUrl: "https://www.zara.com/us/en/search?searchTerm=Red%20Temptation%20Vanille" }
+        ];
+
+        const noteGrid = document.getElementById("noteGrid");
+        const form = document.getElementById("fragranceForm");
+        const countLabel = document.getElementById("selectionCount");
+        const error = document.getElementById("error");
+        const quiz = document.getElementById("quiz");
+        const results = document.getElementById("results");
+
+        notes.forEach(note => {
+            const label = document.createElement("label");
+            label.className = "choice";
+            label.innerHTML = `
+                <input type="checkbox" name="notes" value="${note}">
+                <span class="note-choice">${note}</span>
+            `;
+            noteGrid.appendChild(label);
+        });
+
+        const noteInputs = [...document.querySelectorAll('input[name="notes"]')];
+
+        noteInputs.forEach(input => {
+            input.addEventListener("change", () => {
+                const selected = noteInputs.filter(item => item.checked);
+                if (selected.length > 3) input.checked = false;
+                const count = noteInputs.filter(item => item.checked).length;
+                countLabel.textContent = `${count} / 3 selected`;
+                document.getElementById("progressBar").style.width = `${33 + count * 22}%`;
+                error.textContent = "";
+            });
+        });
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+
+            const tier = form.elements.tier.value;
+            const gender = form.elements.gender.value;
+            const selectedNoteNames = noteInputs
+                .filter(input => input.checked)
+                .map(input => input.value);
+            const selectedNotes = selectedNoteNames.map(note => note.toLowerCase());
+
+            if (!tier) {
+                error.textContent = "Please choose affordable, designer, or niche.";
+                return;
+            }
+            if (!gender) {
+                error.textContent = "Please choose a profile.";
+                return;
+            }
+            if (selectedNotes.length !== 3) {
+                error.textContent = "Please select exactly three scent notes.";
+                return;
+            }
+
+            const matches = fragrances
+                .filter(fragrance => fragrance.tier === tier && fragrance.gender.includes(gender))
+                .map(fragrance => ({
+                    ...fragrance,
+                    matchedNotes: selectedNoteNames.filter(note => fragrance.tags.includes(note.toLowerCase()))
+                }))
+                .sort((a, b) =>
+                    b.matchedNotes.length - a.matchedNotes.length ||
+                    b.rating - a.rating ||
+                    b.votes - a.votes
+                )
+                .slice(0, 3);
+
+            renderMatches(matches, tier, gender, selectedNoteNames);
+        });
+
+        function renderMatches(matches, tier, gender, selectedNotes) {
+            const cards = document.getElementById("cards");
+            cards.innerHTML = "";
+
+            const tierLabels = {
+                affordable: "Affordable",
+                designer: "Designer",
+                niche: "Niche"
+            };
+            document.getElementById("matchSummary").textContent =
+                `${tierLabels[tier]} · ${gender === "male" ? "Masculine" : "Feminine"} profile · Notes: ${selectedNotes.join(", ")} · Ranked by note matches, then Fragrantica rating`;
+
+            matches.forEach((fragrance, index) => {
+                const card = document.createElement("article");
+                card.className = "card";
+                const matchDescription = fragrance.matchedNotes.length
+                    ? `${fragrance.matchedNotes.length} of your notes matched: ${fragrance.matchedNotes.join(", ")}`
+                    : "No exact note match; shown by its community rating";
+                card.innerHTML = `
+                    <div class="product-image">
+                        ${createBottleImage(fragrance, index + 1)}
+                    </div>
+                    <div>
+                        <p class="brand-name">${fragrance.brand}</p>
+                        <h3>${fragrance.name}</h3>
+                        <div class="card-notes">${fragrance.notes.join(" · ")}</div>
+                        <div class="match-reason">${matchDescription}</div>
+                        <a class="rating-link" href="${fragrance.fragranticaUrl}" target="_blank" rel="noopener noreferrer">
+                            ★ ${fragrance.rating.toFixed(2)}/5 on Fragrantica <span>· ${fragrance.votes.toLocaleString()} votes</span>
+                        </a>
+                    </div>
+                    <div class="price-action">
+                        <div class="price">${fragrance.price}</div>
+                        <a class="shop-link" href="${fragrance.shopUrl}" target="_blank" rel="noopener noreferrer">Start shopping</a>
+                    </div>
+                `;
+                cards.appendChild(card);
+            });
+
+            quiz.style.display = "none";
+            results.style.display = "block";
+        }
+
+        function createBottleImage(fragrance, number) {
+            const safeName = fragrance.name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            const safeBrand = fragrance.brand.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            return `
+                <svg viewBox="0 0 96 122" role="img" aria-label="Illustrated bottle of ${safeName} by ${safeBrand}">
+                    <defs>
+                        <linearGradient id="glass-${number}" x1="0" x2="1" y1="0" y2="1">
+                            <stop offset="0" stop-color="#fff" stop-opacity=".85"></stop>
+                            <stop offset=".48" stop-color="${fragrance.imageTone}" stop-opacity=".82"></stop>
+                            <stop offset="1" stop-color="${fragrance.imageTone}" stop-opacity=".55"></stop>
+                        </linearGradient>
+                    </defs>
+                    <rect x="39" y="12" width="18" height="18" rx="2" fill="#726b5e"></rect>
+                    <rect x="43" y="7" width="10" height="7" rx="1" fill="#b9ad92"></rect>
+                    <path d="M35 29h26l7 10v60a7 7 0 0 1-7 7H35a7 7 0 0 1-7-7V39z" fill="url(#glass-${number})" stroke="#847d6f" stroke-width="1.2"></path>
+                    <path d="M33 42h30v45H33z" fill="#f7f3e9" fill-opacity=".92" stroke="#d3cbbb" stroke-width=".7"></path>
+                    <text x="48" y="54" text-anchor="middle" fill="#514b40" font-family="Georgia,serif" font-size="5" letter-spacing=".8">${safeBrand.toUpperCase()}</text>
+                    <text x="48" y="66" text-anchor="middle" fill="#292923" font-family="Georgia,serif" font-size="${safeName.length > 14 ? "5.2" : "6.4"}">${safeName}</text>
+                    <text x="48" y="77" text-anchor="middle" fill="#777064" font-family="Arial,sans-serif" font-size="3.3" letter-spacing=".8">EAU DE PARFUM</text>
+                    <path d="M36 97h24" stroke="#fff" stroke-opacity=".6" stroke-width="2"></path>
+                </svg>
+            `;
+        }
+
+        document.getElementById("restartButton").addEventListener("click", () => {
+            form.reset();
+            noteInputs.forEach(input => input.checked = false);
+            countLabel.textContent = "0 / 3 selected";
+            document.getElementById("progressBar").style.width = "55%";
+            error.textContent = "";
+            results.style.display = "none";
+            quiz.style.display = "block";
+        });
+    </script>
+</body>
+</html>
